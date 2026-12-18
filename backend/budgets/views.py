@@ -1,3 +1,4 @@
+from django.core.paginator import InvalidPage, Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import Prefetch, Q
 from django.utils import timezone
@@ -18,7 +19,7 @@ from .serializers import (
     ReorderOccurrencesSerializer,
 )
 from .services.calculations import combined_remaining, paycheck_totals
-from .services.scheduling import ensure_schedule, user_today
+from .services.scheduling import ensure_schedule, extends_schedule, sync_occurrences, user_today
 
 
 def active_income_profile(user):
@@ -31,13 +32,16 @@ def active_income_profile(user):
         raise ValidationError("Multiple active income profiles. Keep one active to schedule expenses.")
 
 
-def paycheck_queryset(user):
+def paycheck_queryset(user, *, include_skipped=True):
+    occurrences = ExpenseOccurrence.objects.filter(expense__user=user).select_related("expense")
+    if not include_skipped:
+        occurrences = occurrences.exclude(status=ExpenseOccurrence.Status.SKIPPED)
     return (
         Paycheck.objects.filter(income_profile__user=user)
         .select_related("income_profile")
         .prefetch_related(Prefetch(
             "expense_occurrences",
-            queryset=ExpenseOccurrence.objects.filter(expense__user=user).select_related("expense"),
+            queryset=occurrences,
         ))
     )
 
@@ -101,6 +105,17 @@ class ExpenseViewSet(viewsets.ModelViewSet):
         elif profile:
             ensure_schedule(profile)
 
+    @transaction.atomic
+    def perform_update(self, serializer):
+        # Re-read under lock so concurrent edits compare against the committed limits.
+        serializer.instance = self.get_queryset().select_for_update().get(pk=serializer.instance.pk)
+        extend = extends_schedule(serializer.instance, serializer.validated_data)
+        expense = serializer.save()
+        if extend:
+            profile = active_income_profile(self.request.user)
+            if profile is not None:
+                sync_occurrences(profile, edited_expense=expense)
+
     @action(detail=True, methods=["post"])
     def archive(self, request, pk=None):
         expense = self.get_object()
@@ -156,13 +171,34 @@ class PaycheckViewSet(viewsets.ReadOnlyModelViewSet):
 
     @action(detail=False, methods=["get"])
     def history(self, request):
-        queryset = self.get_queryset().order_by("-pay_date")
-        serializer = PaycheckHistorySerializer(
-            queryset,
-            many=True,
-            context={"request": request},
-        )
-        return Response(serializer.data)
+        queryset = self.get_queryset().order_by("-pay_date", "-pk")
+        params = request.query_params
+        context = {"request": request}
+        # Preserve the original list contract for callers without timeline parameters.
+        if "page" not in params and "period" not in params:
+            return Response(PaycheckHistorySerializer(queryset, many=True, context=context).data)
+
+        today = user_today(request.user)
+        period = params.get("period", "all")
+        if period == "past":
+            queryset = queryset.filter(pay_date__lt=today)
+        elif period == "upcoming":
+            queryset = queryset.filter(pay_date__gte=today)
+        elif period != "all":
+            raise ValidationError({"period": "Choose all, past or upcoming."})
+
+        if period != "past":
+            queryset = queryset.order_by("pay_date", "pk")
+        paginator = Paginator(queryset, 10)
+        try:
+            page = paginator.page(params.get("page", 1))
+        except InvalidPage as exc:
+            raise ValidationError({"page": "Invalid history page."}) from exc
+        return Response({
+            "today": today.isoformat(),
+            "pages": paginator.num_pages,
+            "results": PaycheckHistorySerializer(page.object_list, many=True, context=context).data,
+        })
 
 
 class ExpenseOccurrenceViewSet(
@@ -249,7 +285,9 @@ def dashboard(request):
 
     today = user_today(request.user)
     paychecks = list(
-        paycheck_queryset(request.user).filter(income_profile=profile).order_by("pay_date")
+        paycheck_queryset(request.user, include_skipped=False)
+        .filter(income_profile=profile)
+        .order_by("pay_date")
     )
     try:
         offset = int(request.query_params.get("offset", 0))

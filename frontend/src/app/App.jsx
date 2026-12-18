@@ -3,7 +3,9 @@ import AuthProvider from '../context/AuthProvider'
 import Login from '../features/auth/Login'
 import Layout from '../components/layout/Layout'
 import Dashboard from '../features/dashboard/Dashboard'
-import { Expenses, Paychecks, Settings } from '../pages/Workspace'
+import Expenses from '../features/expenses/Expenses'
+import PaycheckHistory from '../features/paychecks/PaycheckHistory'
+import { Settings } from '../pages/Workspace'
 import '../styles/layout.css'
 
 export default function App() {
@@ -14,7 +16,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route index element={<Dashboard />} />
           <Route path="expenses" element={<Expenses />} />
-          <Route path="paychecks" element={<Paychecks />} />
+          <Route path="paychecks" element={<PaycheckHistory />} />
           <Route path="settings" element={<Settings />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -21,3 +21,9 @@ export function errorMessage(error) {
   }
   return 'Request failed. Please try again.'
 }
+
+export async function write(method, url, data) {
+  await api.get('auth/csrf/')
+  const response = await api.request({ method, url, data })
+  return response.data
+}

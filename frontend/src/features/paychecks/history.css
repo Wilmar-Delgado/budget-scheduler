@@ -1,0 +1,90 @@
+.history {
+  --inset: clamp(1rem, 1.8vw, 1.25rem);
+  container-type: inline-size;
+  font-size: var(--small);
+  font-variant-numeric: tabular-nums;
+}
+.timeline-heading, .timeline-filters, .timeline-pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--gap);
+}
+.timeline-heading { margin-bottom: 1.25rem }
+.history .timeline-heading header { margin-bottom: 0 }
+.timeline-heading > div > span {
+  color: var(--highlight);
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  font-weight: 700;
+}
+.timeline-filters { gap: .375rem; justify-content: start }
+.timeline-filters button {
+  border-radius: 2rem;
+  border: 1px solid var(--line);
+  min-height: 38px;
+  padding: .45rem .8rem;
+  font-size: .8125rem;
+}
+.timeline-filters [aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: white }
+.history .center { min-height: 10rem }
+.timeline-panel { padding: 0; overflow: hidden }
+.timeline-panel .empty { border: 0 }
+.timeline-panel [role=alert] { padding: var(--gap) }
+.timeline { width: 100%; border-collapse: collapse; table-layout: fixed }
+.timeline thead { background: #111114; color: var(--muted); font-size: .78rem }
+.timeline th, .timeline-row td { padding: .65rem .5rem; text-align: right }
+.timeline th:first-child { width: 21%; text-align: left; padding-left: var(--gap) }
+.timeline th:nth-child(5), .timeline-row td:nth-child(5) { width: 22%; text-align: center }
+.timeline th:last-child, .timeline-row td:last-child { width: 68px; text-align: center }
+.timeline-row { border-top: 1px solid var(--line) }
+.timeline-row small { font-weight: 400 }
+.timeline-row .badge { display: inline-block; color: #d4d1d7; background: #29282e }
+.timeline-row .today { background: var(--tint); color: var(--highlight) }
+.timeline-row .received { background: #163129; color: #a2ddc4 }
+.timeline-row button { width: 44px; justify-content: center; margin: auto }
+.timeline-row[data-expanded=true] { background: #25161e }
+.timeline-row button[aria-expanded=true] svg { transform: rotate(90deg); color: var(--highlight) }
+.history .balance { color: #97d9ba }
+.history .negative { color: var(--highlight) }
+.timeline-detail > td { padding: .75rem; background: var(--bg); vertical-align: top }
+.timeline-detail .paycheck { display: grid; grid-template-columns: 2fr 3fr }
+.timeline-detail .assigned { grid-column: 2; grid-row: 1 / 3 }
+.timeline-detail .totals { align-content: start }
+.timeline-pages { border-top: 1px solid var(--line); padding: .5rem; color: var(--muted); font-size: .8125rem }
+.timeline-pages button { gap: .25rem }
+.timeline-pages button:disabled { opacity: .45; cursor: default }
+@container (max-width: 700px) {
+  .timeline, .timeline tbody, .timeline-detail, .timeline-detail > td { display: block }
+  .timeline thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .timeline-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: .75rem var(--gap);
+    gap: .4rem;
+  }
+  .timeline-row th:first-child, .timeline-row td, .timeline-row td:nth-child(5), .timeline-row td:last-child {
+    width: auto;
+    padding: 0;
+  }
+  .timeline-row td[data-label] { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: .5rem }
+  .timeline-row td[data-label]::before { content: attr(data-label); color: var(--muted); text-align: left }
+  .timeline-row td:nth-child(5) { text-align: left }
+  .timeline-row td:last-child { grid-column: 2; grid-row: 1 }
+  .timeline-detail .paycheck { display: flex }
+  .timeline-detail > td { padding: .5rem }
+  .timeline-pages { gap: .25rem }
+  .timeline-pages button { padding: .4rem; font-size: .8rem }
+  .timeline-filters button { min-height: 44px; padding-inline: .6rem }
+}
+.timeline-detail .payment .skipped {
+  display: table;
+  margin: .2rem 0 0 auto;
+  padding: .1rem .45rem;
+  border-radius: .4rem;
+  background: var(--tint);
+  color: var(--highlight);
+}

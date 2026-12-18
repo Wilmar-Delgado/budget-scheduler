@@ -1,0 +1,48 @@
+.library { container-type: inline-size; font-size: var(--small); --field-height: 42px }
+.library-heading, .library-filters, .traits-list { display: flex; align-items: center; flex-wrap: wrap }
+.library-heading { justify-content: space-between; gap: var(--gap); margin-bottom: 1.25rem }
+.library .library-heading header { margin-bottom: 0 }
+.library-heading > div > span { font-size: .7rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--highlight) }
+.library-heading .primary { background: var(--accent); color: white; padding-inline: 1rem }
+.library-heading .primary:hover { background: #ae3055 }
+.library .center { min-height: 35vh }
+.library-feedback:not(:empty), .library > [role=alert] { margin-block: .75rem; padding: .75rem 1rem; background: var(--panel); border-radius: .6rem }
+.library-feedback { color: #97d9ba }
+.library-panel { padding: 0 }
+.library-panel .empty { border: none; border-top: 1px solid var(--line) }
+.library-tools { display: grid; grid-template-columns: minmax(0, 1fr) 155px; gap: .875rem; padding: var(--gap) }
+.library-tools .control { margin-top: .25rem }
+.library-tools input { height: calc(var(--field-height) - 2px); padding-right: .6rem }
+.library-filters { grid-column: 1 / -1; gap: .375rem }
+.library-filters button { padding: .45rem .8rem; min-height: 36px; font-size: .8125rem; border: 1px solid var(--line); border-radius: 2rem }
+.library-filters [aria-pressed=true] { color: white; background: var(--accent); border-color: var(--accent) }
+.expense-table { width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed }
+.expense-table th, .expense-table td { border-top: 1px solid var(--line); padding: .75rem .5rem }
+.expense-table th:first-child { padding-left: var(--gap); width: 20% }
+.expense-table thead { font-size: .77rem; color: var(--muted); background: #111114 }
+.expense-table thead th:nth-child(5) { width: 20% }
+.expense-table thead th:last-child { width: 86px }
+.expense-table tbody th { font-weight: 600 }
+.expense-table small { font-weight: 400 }
+.expense-table td:last-child > button { padding: .5rem; min-width: 40px; justify-content: center; font-size: .8rem }
+.expense-table td:last-child > button:hover { color: var(--highlight); background: var(--tint) }
+.expense-amount { font-weight: 600; font-variant-numeric: tabular-nums }
+.traits-list { gap: .3rem }
+.traits-list span { font-size: .75rem; border-radius: .4rem; padding: .15rem .45rem; background: #26252b; color: #dedbe2 }
+.library-status { color: var(--muted); font-size: .8125rem }
+.library-status::before { content: ''; display: inline-block; margin-right: .35rem; background: currentColor; border-radius: 50%; width: .42rem; height: .42rem }
+.library-status.active { color: #97d9ba }
+@container (max-width: 850px) {
+  .expense-table, .expense-table tbody { display: block }
+  .expense-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .expense-table tbody tr { display: grid; grid-template-columns: minmax(0,1fr) auto; padding: .875rem var(--gap); gap: .5rem; border-top: 1px solid var(--line); align-items: center }
+  .expense-table tbody th:first-child, .expense-table tbody td { padding: 0; border: none; width: auto }
+  .expense-table td:nth-child(2), .expense-table td:nth-child(4), .expense-table td:last-child { justify-self: end }
+  .expense-table td:nth-child(5) { grid-column: 1 / -1 }
+  .expense-table td:nth-child(3), .expense-table td:nth-child(4) { font-size: .8rem; color: var(--muted) }
+}
+@container (max-width: 520px) {
+  .library-tools { grid-template-columns: minmax(0,1fr) }
+  .library-heading .primary { width: 100%; justify-content: center }
+  .library-filters button { min-height: 42px }
+}

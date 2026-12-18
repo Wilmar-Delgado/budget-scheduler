@@ -158,18 +158,44 @@ def schedule_slots(expense, paychecks, existing):
         yield due, paychecks[position]
 
 
+def extends_schedule(expense, changes):
+    """Only relax bounds on an otherwise unchanged recurring calendar."""
+    if not expense.is_active or not expense.is_recurring or expense.frequency == Expense.Frequency.ONCE:
+        return False
+    for field in ("is_active", "is_recurring", "frequency", "next_due_date", "default_group"):
+        if field in changes and changes[field] != getattr(expense, field):
+            return False
+
+    extended = False
+    for field in ("remaining_payments", "end_date"):
+        old = getattr(expense, field)
+        new = changes.get(field, old)
+        if new == old:
+            continue
+        if old is None or (new is not None and new < old):
+            return False
+        extended = True
+    return extended
+
+
 @transaction.atomic
-def sync_occurrences(profile):
-    paychecks = list(
-        profile.paychecks.filter(status=Paycheck.Status.UPCOMING).order_by("pay_date")
-    )
+def sync_occurrences(profile, *, edited_expense=None):
+    checks = profile.paychecks.filter(status=Paycheck.Status.UPCOMING).order_by("pay_date")
+    expenses = Expense.objects.select_for_update().filter(user=profile.user, is_active=True)
+    if edited_expense is not None:
+        expenses = expenses.filter(pk=edited_expense.pk)
+        checks = checks.select_for_update()
+        today = user_today(profile.user)
+    paychecks = list(checks)
     created = []
     next_order = {}
-    expenses = Expense.objects.select_for_update().filter(user=profile.user, is_active=True)
     for expense in expenses.order_by("id"):
         rows = expense.occurrences.select_related("paycheck")
+        if edited_expense is not None:
+            rows = rows.select_for_update(of=("self",))
         existing = set()
         legacy_checks = set()
+        monthly_slots = set()
         remaining = expense.remaining_payments
         for row in rows:
             # Older records predate scheduled_for and may repeat the same due date.
@@ -178,10 +204,22 @@ def sync_occurrences(profile):
                 legacy_checks.add(row.paycheck_id)
                 if expense.frequency == Expense.Frequency.PER_PAYCHECK:
                     slot = row.paycheck.pay_date
+            elif expense.frequency == Expense.Frequency.MONTHLY:
+                monthly_slots.add((row.paycheck_id, slot))
             existing.add(slot)
             if remaining is not None and row.status != ExpenseOccurrence.Status.SKIPPED:
                 remaining -= 1
-        for due, paycheck in schedule_slots(expense, paychecks, existing):
+        slots = schedule_slots(expense, paychecks, existing)
+        if edited_expense is not None:
+            # Never guess how to reconcile moved, legacy or re-anchored future payments.
+            slots = [(due, check) for due, check in slots if check.pay_date >= today]
+            eligible = {(due, check.pk) for due, check in slots}
+            if any(
+                (row.scheduled_for, row.paycheck_id) not in eligible
+                for row in rows if row.paycheck.pay_date >= today and row.paycheck.status == Paycheck.Status.UPCOMING
+            ):
+                continue
+        for due, paycheck in slots:
             if remaining is not None and remaining <= 0:
                 break
             # The old scheduler stored one item per check, sometimes with a
@@ -191,6 +229,16 @@ def sync_occurrences(profile):
                 continue
             if due in existing:
                 continue
+            # Moving a monthly due date between the first and the preceding
+            # month-end must not bill the same paycheck again. Only match
+            # adjacent boundary dates, not every payment on that paycheck.
+            if monthly_slots and expense.is_recurring:
+                if due.day == 1 and (paycheck.pk, due - timedelta(days=1)) in monthly_slots:
+                    continue
+                if due.day == calendar.monthrange(due.year, due.month)[1] and (
+                    paycheck.pk, due + timedelta(days=1)
+                ) in monthly_slots:
+                    continue
             if paycheck.pk not in next_order:
                 last = paycheck.expense_occurrences.order_by("-sort_order").first()
                 next_order[paycheck.pk] = last.sort_order + 1 if last else 0

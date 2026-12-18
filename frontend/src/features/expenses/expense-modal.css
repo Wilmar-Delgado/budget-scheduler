@@ -1,4 +1,6 @@
 .expense-modal {
+  --inset: clamp(1rem, 1.8vw, 1.25rem);
+  font-size: var(--small);
   --field-height: 40px;
   width: min(530px, 94vw);
   max-width: none;
@@ -44,11 +46,11 @@
 }
 .expense-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 .expense-body label { min-width: 0 }
-.expense-body .control, .schedule input, .schedule textarea {
+.expense-body .control, .group-summary, .schedule input, .schedule textarea {
   margin-top: .25rem;
   height: var(--field-height);
 }
-.schedule input, .schedule textarea {
+.group-summary, .schedule input, .schedule textarea {
   display: block;
   width: 100%;
   color: var(--text);
@@ -114,4 +116,9 @@
 @media (max-height: 480px) {
   .expense-heading, .expense-actions { padding-block: .375rem }
   .expense-heading p, .expense-heading small { display: none }
+}
+.expense-actions .archive { color: var(--highlight); margin-right: auto }
+@media (max-width: 430px) {
+  .expense-actions .archive { padding-inline: .25rem }
+  .expense-actions .archive svg { display: none }
 }

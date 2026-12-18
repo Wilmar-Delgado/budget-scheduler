@@ -2,8 +2,8 @@ import { CalendarDays, ReceiptText } from 'lucide-react'
 import { Card } from '../../components/ui/Controls'
 import { money, payday } from '../../utils/format'
 
-function PaycheckStatusBadge({ status }) {
-  return <span className={'badge ' + status}>{status}</span>
+export function PaycheckStatusBadge({ status, children }) {
+  return <span className={'badge ' + status}>{children ?? status}</span>
 }
 
 function ExpenseRow({ item, recurring }) {
@@ -27,12 +27,12 @@ function ExpenseRow({ item, recurring }) {
   </li>
 }
 
-export default function PaycheckCard({ check, recurringIds }) {
+export default function PaycheckCard({ check, recurringIds, statusLabel }) {
   return <Card className="paycheck">
     <div className="pay-head">
       <div className="row">
         <span className="group">Group {check.group}</span>
-        <PaycheckStatusBadge status={check.display_status} />
+        <PaycheckStatusBadge status={check.display_status}>{statusLabel}</PaycheckStatusBadge>
       </div>
       <h2><CalendarDays size={19} />{payday(check.pay_date)}</h2>
       <div className="row income">Net paycheck <strong>{money(check.net_amount)}</strong></div>
@@ -41,7 +41,7 @@ export default function PaycheckCard({ check, recurringIds }) {
       <h3>Assigned expenses <span>{check.item_count}</span></h3>
       {check.occurrences.length
         ? <ul>{check.occurrences.map(item =>
-            <ExpenseRow key={item.id} item={item} recurring={recurringIds.has(item.expense)} />
+            <ExpenseRow key={item.id} item={item} recurring={recurringIds?.has(item.expense)} />
           )}</ul>
         : <p className="unassigned"><ReceiptText />No assigned expenses</p>}
     </div>

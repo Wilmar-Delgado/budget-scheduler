@@ -1,4 +1,4 @@
-import { api } from './client'
+import { api, write } from './client'
 
 export async function getDashboard(offset, signal) {
   const { data } = await api.get('dashboard/', { params: { offset }, signal })
@@ -11,19 +11,6 @@ export async function getDashboard(offset, signal) {
   return { ...data, recurringIds }
 }
 
-async function post(path, payload) {
-  await api.get('auth/csrf/')
-  await api.post(path, payload)
-}
-
 export function generatePaychecks() {
-  return post('paychecks/generate/')
-}
-
-export function addExpense(paycheck, fields) {
-  // A specific paycheck bypasses Django's recurrence scheduler.
-  const allocation = fields.is_recurring
-    ? { next_due_date: fields.next_due_date || paycheck.pay_date }
-    : { paycheck: paycheck.id, frequency: 'once' }
-  return post('expenses/', { ...fields, default_group: paycheck.group, ...allocation })
+  return write('post', 'paychecks/generate/')
 }

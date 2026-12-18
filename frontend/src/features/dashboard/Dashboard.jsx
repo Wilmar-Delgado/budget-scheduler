@@ -4,7 +4,7 @@ import { getDashboard, generatePaychecks } from '../../api/dashboard'
 import { errorMessage } from '../../api/client'
 import { Button, Card, EmptyState, LoadingState } from '../../components/ui/Controls'
 import { money, payday } from '../../utils/format'
-import AddExpense from './AddExpense'
+import ExpenseModal from '../expenses/ExpenseModal'
 import PaycheckCard from './PaycheckCard'
 import './dashboard.css'
 
@@ -95,7 +95,7 @@ export default function Dashboard() {
     controls = (
       <div className="period-tools">
         <PaycheckNavigator data={data} navigate={navigate} busy={busy} />
-        <AddExpense busy={busy} checks={data.paychecks} onSaved={() => navigate(data.offset)} />
+        <ExpenseModal busy={busy} checks={data.paychecks} onSaved={() => navigate(data.offset)} />
       </div>
     )
     content = <>
