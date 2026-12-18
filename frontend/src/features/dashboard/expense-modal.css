@@ -1,0 +1,117 @@
+.expense-modal {
+  --field-height: 40px;
+  width: min(530px, 94vw);
+  max-width: none;
+  margin: auto;
+  height: auto;
+  overflow: clip;
+  overscroll-behavior: none;
+  max-height: calc(100dvh - 1.5rem);
+  background: var(--panel);
+  border: 1px solid #423039;
+  border-radius: var(--radius);
+  box-shadow: 0 20px 80px #0009;
+}
+.expense-modal form {
+  margin: 0;
+  max-height: calc(100dvh - 1.5rem - 2px);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.expense-heading, .expense-actions {
+  display: flex;
+  padding: .875rem var(--inset);
+  gap: .5rem;
+}
+.expense-heading {
+  align-items: flex-start;
+  justify-content: space-between;
+  background: linear-gradient(115deg, var(--tint), #20171c);
+  border-bottom: 1px solid #492432;
+}
+.expense-heading small { color: var(--highlight); text-transform: uppercase; letter-spacing: .12em; font-size: .7rem; font-weight: 700 }
+.expense-heading h2 { font-size: 1.35rem; letter-spacing: -.035em }
+.expense-heading p { font-size: .8125rem; margin: 0 }
+.expense-body, .expense-grid { display: grid; gap: .75rem; min-width: 0 }
+.expense-body {
+  border: none;
+  padding: var(--gap) var(--inset);
+  margin: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.expense-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.expense-body label { min-width: 0 }
+.expense-body .control, .schedule input, .schedule textarea {
+  margin-top: .25rem;
+  height: var(--field-height);
+}
+.schedule input, .schedule textarea {
+  display: block;
+  width: 100%;
+  color: var(--text);
+  background: var(--bg);
+  padding-inline: .6rem;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  font: inherit;
+  font-weight: 400;
+}
+.expense-notes { grid-column: 1 / -1 }
+.schedule textarea { height: auto; padding-block: .5rem; resize: vertical }
+.expense-body .control input { height: 100%; padding-right: .5rem }
+.characteristics { border: 1px solid var(--line); border-radius: .75rem; background: #ffffff02 }
+.characteristic, .schedule summary {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  cursor: pointer;
+}
+.characteristic { padding: .55rem .75rem }
+.characteristic + .characteristic { border-top: 1px solid var(--line) }
+.characteristic svg { color: var(--highlight) }
+.characteristic small { font-size: .75rem; font-weight: 400 }
+.characteristic input {
+  appearance: none;
+  cursor: pointer;
+  flex: none;
+  margin: 0 0 0 auto;
+  width: 38px;
+  height: 22px;
+  border-radius: 1rem;
+  padding: 3px;
+  background: #65616a;
+}
+.characteristic input::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: white;
+  border-radius: 50%;
+}
+.characteristic input:checked { background: var(--accent); outline: 1px solid var(--highlight) }
+.characteristic input:checked::before { margin-left: auto }
+.schedule summary { justify-content: space-between; min-height: 36px; font-weight: 600 }
+.schedule summary::-webkit-details-marker { display: none }
+.schedule[open] svg { transform: rotate(180deg) }
+.schedule .expense-grid, .schedule small { margin-top: .5rem }
+.expense-actions { justify-content: end; flex-wrap: wrap; border-top: 1px solid var(--line) }
+.expense-actions button { min-height: var(--field-height); padding: .5rem .875rem; justify-content: center }
+.expense-actions button[type=submit] { min-height: var(--field-height); margin: 0 }
+.expense-actions [role=alert] { width: 100%; margin: 0; max-height: 15dvh; overflow: auto }
+@media (max-width: 540px), (pointer: coarse) {
+  .expense-modal { --field-height: 44px }
+  .schedule input, .schedule textarea { font-size: 1rem }
+  .schedule summary { min-height: 44px }
+}
+@media (max-width: 540px) {
+  .expense-grid { grid-template-columns: minmax(0, 1fr) }
+  .expense-actions button { padding-inline: .55rem }
+}
+@media (max-height: 480px) {
+  .expense-heading, .expense-actions { padding-block: .375rem }
+  .expense-heading p, .expense-heading small { display: none }
+}

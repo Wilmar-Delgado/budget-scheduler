@@ -1,0 +1,43 @@
+.select-field { position: relative; min-width: 0 }
+.select-trigger {
+  justify-content: space-between;
+  width: 100%;
+  min-height: var(--field-height, 40px);
+  margin-top: .25rem;
+  padding: .375rem .6rem;
+  gap: .375rem;
+  border: 1px solid var(--line);
+  color: var(--text);
+  background: var(--bg);
+  font-weight: 400;
+  text-align: left;
+}
+.select-trigger[data-state=open] { border-color: var(--highlight) }
+.select-menu {
+  z-index: 1;
+  font-size: var(--small);
+  width: var(--radix-select-trigger-width);
+  max-width: var(--radix-select-content-available-width);
+  max-height: min(240px, var(--radix-select-content-available-height));
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid #52323f;
+  border-radius: .65rem;
+  box-shadow: 0 10px 30px #0009;
+}
+.select-menu [data-radix-select-viewport] { overscroll-behavior: contain; padding: .25rem }
+.select-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .45rem .625rem;
+  min-height: 36px;
+  cursor: pointer;
+  border-radius: .4rem;
+}
+.select-option[data-state=checked] { color: var(--highlight) }
+.select-option[data-highlighted] { background: var(--tint); outline: 1px solid var(--highlight); outline-offset: -1px }
+@media (max-width: 540px), (pointer: coarse) {
+  .select-trigger { font-size: 1rem }
+  .select-trigger, .select-option { min-height: 44px }
+}

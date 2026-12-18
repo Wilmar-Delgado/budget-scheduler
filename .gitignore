@@ -1,0 +1,40 @@
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Django
+*.sqlite3
+*.sqlite3-journal
+media/
+staticfiles/
+
+# Node / React
+node_modules/
+dist/
+coverage/
+.vite/
+
+# Editors and operating systems
+.vscode/
+.cursor/
+.claude/
+.DS_Store
+Thumbs.db
+
+# Temporary files and backups
+*.log
+*.bak
+*.sql
+*.dump
+*.tar.gz

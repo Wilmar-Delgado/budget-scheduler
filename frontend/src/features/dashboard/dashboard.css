@@ -1,0 +1,60 @@
+.dashboard {
+  --inset: clamp(1rem, 1.8vw, 1.25rem);
+  font-size: var(--small);
+  font-variant-numeric: tabular-nums;
+}
+.dashboard .center { min-height: 40vh }
+.dashboard .primary { background: var(--accent); color: white; padding-inline: 1rem }
+.dashboard .primary:hover { background: #ae3055 }
+.dashboard > .primary { margin: 1rem auto }
+.dashboard button:disabled { cursor: default; opacity: .45 }
+.period-header, .period-tools, .period-tools nav, .paycheck h2, .budget-summary {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+.period-header { justify-content: space-between; flex-wrap: wrap }
+.period-tools { flex-wrap: wrap }
+.period-tools nav { gap: .5rem }
+.period-tools nav button { border: 1px solid var(--line); gap: .35rem }
+.period-status { color: var(--muted); font-size: .8125rem }
+.paychecks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--gap) }
+.paychecks[aria-busy=true] { opacity: .6 }
+.paycheck { padding: 0; display: flex; flex-direction: column; overflow: hidden }
+.pay-head {
+  padding: var(--inset);
+  background: linear-gradient(115deg, #361723, #1c171c 82%);
+  border-bottom: 1px solid var(--line);
+}
+.group { font-weight: 700; color: var(--highlight); letter-spacing: .06em; text-transform: uppercase; font-size: .75rem }
+.paycheck .badge, .payment small { text-transform: capitalize }
+.paycheck .badge { background: #ffffff0d; color: #ddd8de; border: 1px solid #ffffff15 }
+.paycheck .received, .payment .paid { color: #97d9ba }
+.paycheck .overdue, .dashboard .negative, .paycheck .today { color: var(--highlight) }
+.paycheck h2 { margin-block: .25rem .625rem; font-size: 1.25rem }
+.income, .totals { color: var(--muted) }
+.income strong, .totals strong { color: var(--text) }
+.income strong { font-size: 1.25rem; letter-spacing: -.035em }
+.assigned { padding: var(--inset); flex: 1 }
+.assigned h3 { margin: 0 0 .25rem; font-size: .95rem }
+.assigned h3 span { margin-left: .3rem; background: var(--line); border-radius: .4rem; padding: .15rem .4rem; font-size: .75rem }
+.assigned ul { padding: 0; margin: 0 }
+.assigned li { padding-block: .625rem }
+.assigned li + li { border-top: 1px solid var(--line) }
+.assigned strong { font-weight: 600 }
+.traits { font-size: .74rem; color: var(--highlight); margin-top: .2rem }
+.unassigned { display: grid; justify-items: center; gap: .6rem; padding-block: 1.25rem }
+.payment, .paycheck .row > strong { text-align: right; flex-shrink: 0; max-width: 60% }
+.totals { padding: var(--inset); background: #111113; border-top: 1px solid var(--line); display: grid; gap: .375rem }
+.available { border-top: 1px solid var(--line); padding-top: .625rem; color: var(--text); font-weight: 600 }
+.available strong { font-size: 1.13rem }
+.budget-summary { margin-top: var(--gap); padding: var(--inset); flex-wrap: wrap; border-color: #603045; background: linear-gradient(105deg, #321620, var(--panel)) }
+.budget-summary > strong { font-size: 1.5rem; letter-spacing: -.035em; margin-left: auto }
+.next-pay { border-left: 1px solid #ffffff24; padding-left: 1.5rem; margin-left: .75rem; font-weight: 600 }
+@media (max-width: 560px) {
+  .period-tools { width: 100%; gap: .5rem }
+  .period-tools nav, .period-tools .primary { width: 100%; justify-content: center }
+  .period-tools nav button { flex: 1; justify-content: center }
+  .budget-summary { align-items: start; flex-direction: column }
+  .budget-summary > strong, .next-pay { margin: 0; padding: 0; border: 0 }
+}
